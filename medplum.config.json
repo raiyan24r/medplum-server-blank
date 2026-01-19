@@ -1,0 +1,29 @@
+{
+  "port": 8103,
+  "baseUrl": "http://localhost:8103/",
+  "issuer": "http://localhost:8103/",
+  "jwksUrl": "http://localhost:8103/.well-known/jwks.json",
+  "authorizeUrl": "http://localhost:8103/oauth2/authorize",
+  "tokenUrl": "http://localhost:8103/oauth2/token",
+  "userInfoUrl": "http://localhost:8103/oauth2/userinfo",
+  "appBaseUrl": "http://localhost:3000/",
+  "binaryStorage": "file:./binary",
+  "storageBaseUrl": "http://localhost:8103/storage/",
+  "signingKeyId": "medplum-key",
+  "signingKey": "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA3VZ9Njl8xp3nBPMJMbF6xK8pVXt8xJ4E8lCgjLEW+zqU6j7a\nqoQQBzpxqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqwIDAQABAoIBABfqz+lCz8p0L8x8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qECgYEA8p0L8x8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2q\nVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVsCgYEA6f9X8p0L8x8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVCgYBANfqz+lCz8p0L8x8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8f\nq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVCgYEA\n6f9X8p0L8x8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVCgYBANfqz+lCz8p0L8x8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qVqx8fq2qV\nqx8fq2qVqx8fq2qVqx8f\n-----END RSA PRIVATE KEY-----",
+  "signingKeyPassphrase": "medplum",
+  "supportEmail": "support@example.com",
+  "database": {
+    "host": "postgres",
+    "port": 5432,
+    "dbname": "medplum",
+    "username": "medplum",
+    "password": "medplum"
+  },
+  "redis": {
+    "host": "redis",
+    "port": 6379,
+    "password": "redis_secure_password_change_this"
+  },
+  "allowedOrigins": "*"
+}

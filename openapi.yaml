@@ -1,0 +1,483 @@
+openapi: 3.0.0
+info:
+  title: Medplum Authentication API
+  description: OAuth2 authentication and login endpoints for Medplum FHIR server
+  version: 5.0.10
+  contact:
+    name: Medplum Support
+    url: https://medplum.com
+
+servers:
+  - url: http://localhost:8103
+    description: Local development server
+  - url: https://api.yourdomain.com
+    description: Production server
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth2/authorize
+          tokenUrl: /oauth2/token
+          scopes:
+            openid: OpenID Connect scope
+            profile: User profile information
+            email: User email
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: admin@example.com
+          description: User email address
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: password123
+          description: User password (minimum 8 characters required)
+        remember:
+          type: boolean
+          example: false
+          description: Remember this login (optional)
+
+    LoginResponse:
+      type: object
+      required:
+        - login
+        - code
+      properties:
+        login:
+          type: string
+          format: uuid
+          example: 5709c756-0f4c-44b4-8fb4-4fc4104f787e
+          description: Login session ID
+        code:
+          type: string
+          example: 42958875550f057c9ce9a17308e183e3
+          description: Authorization code to exchange for access token
+
+    TokenResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+      properties:
+        access_token:
+          type: string
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: JWT access token
+        token_type:
+          type: string
+          example: Bearer
+          description: Token type
+        expires_in:
+          type: integer
+          example: 3600
+          description: Token expiration time in seconds
+        id_token:
+          type: string
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+          description: ID token (OpenID Connect)
+        refresh_token:
+          type: string
+          example: refresh_token_value
+          description: Refresh token (if refresh token flow is enabled)
+
+    AuthorizeRequest:
+      type: object
+      required:
+        - response_type
+        - client_id
+        - redirect_uri
+        - scope
+      properties:
+        response_type:
+          type: string
+          enum: [code]
+          example: code
+          description: OAuth2 response type
+        client_id:
+          type: string
+          example: web-admin
+          description: OAuth2 client ID
+        redirect_uri:
+          type: string
+          format: uri
+          example: http://localhost:3000/auth/callback
+          description: Redirect URI for authorization code
+        scope:
+          type: string
+          example: openid profile email
+          description: Requested scopes
+        state:
+          type: string
+          example: random_state_value
+          description: State parameter for CSRF protection
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: invalid_request
+          description: Error code
+        error_description:
+          type: string
+          example: Invalid email or password
+          description: Error description
+
+    UserInfoResponse:
+      type: object
+      required:
+        - sub
+        - email
+      properties:
+        sub:
+          type: string
+          example: 123e4567-e89b-12d3-a456-426614174000
+          description: Subject (user ID)
+        email:
+          type: string
+          format: email
+          example: admin@example.com
+          description: User email
+        email_verified:
+          type: boolean
+          example: true
+          description: Email verification status
+        given_name:
+          type: string
+          example: Admin
+          description: Given name
+        family_name:
+          type: string
+          example: User
+          description: Family name
+        name:
+          type: string
+          example: Admin User
+          description: Full name
+        picture:
+          type: string
+          format: uri
+          description: Profile picture URL
+
+paths:
+  /oauth2/authorize:
+    get:
+      summary: Authorization endpoint
+      description: Initiates OAuth2 authorization code flow
+      operationId: authorize
+      parameters:
+        - name: response_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [code]
+          example: code
+          description: OAuth2 response type
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+          example: web-admin
+          description: OAuth2 client ID
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+          example: http://localhost:3000/auth/callback
+          description: Where to redirect after authorization
+        - name: scope
+          in: query
+          required: true
+          schema:
+            type: string
+          example: openid profile email
+          description: Requested scopes
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+          description: State parameter for CSRF protection
+      responses:
+        '302':
+          description: Redirect to login page or back to redirect_uri with authorization code
+          headers:
+            Location:
+              schema:
+                type: string
+              description: Redirect URL with code parameter
+
+  /oauth2/token:
+    post:
+      summary: Token endpoint
+      description: |
+        Exchange authorization code for access token.
+        
+        **Note:** The password grant type is NOT supported by Medplum. 
+        Use `/auth/login` to get an authorization code, then exchange it here with PKCE code_verifier.
+      operationId: getToken
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              oneOf:
+                - type: object
+                  required:
+                    - grant_type
+                    - code
+                    - client_id
+                    - redirect_uri
+                  properties:
+                    grant_type:
+                      type: string
+                      enum: [authorization_code]
+                      example: authorization_code
+                    code:
+                      type: string
+                      example: auth_code_value
+                      description: Authorization code from /authorize endpoint
+                    client_id:
+                      type: string
+                      example: web-admin
+                    redirect_uri:
+                      type: string
+                      format: uri
+                      example: http://localhost:3000/auth/callback
+                    client_secret:
+                      type: string
+                      description: Client secret (if required)
+
+                - type: object
+                  required:
+                    - grant_type
+                    - username
+                    - password
+                    - client_id
+                  properties:
+                    grant_type:
+                      type: string
+                      enum: [password]
+                      example: password
+                      description: Resource owner password credentials flow
+                    username:
+                      type: string
+                      format: email
+                      example: admin@example.com
+                    password:
+                      type: string
+                      format: password
+                      minLength: 8
+                      example: medplum123
+                      description: Password (minimum 8 characters required)
+                    client_id:
+                      type: string
+                      example: web-admin
+
+      responses:
+        '200':
+          description: Successfully obtained access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      summary: Direct login endpoint
+      description: |
+        Direct email/password login. Returns a login session ID and authorization code (not a JWT token).
+        Password must be at least 8 characters.
+        
+        **Note:** This endpoint uses PKCE (Proof Key for Code Exchange) flow. 
+        To get an access token, exchange the returned code using `/oauth2/token` with a code_verifier.
+      operationId: directLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@example.com
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                  example: password123
+            example:
+              email: admin@example.com
+              password: password123
+      responses:
+        '200':
+          description: Successfully logged in - returns login session ID and authorization code
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - login
+                  - code
+                properties:
+                  login:
+                    type: string
+                    format: uuid
+                    example: 5709c756-0f4c-44b4-8fb4-4fc4104f787e
+                    description: Login session ID
+                  code:
+                    type: string
+                    example: 42958875550f057c9ce9a17308e183e3
+                    description: Authorization code to exchange for access token
+              example:
+                login: 5709c756-0f4c-44b4-8fb4-4fc4104f787e
+                code: 42958875550f057c9ce9a17308e183e3
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /oauth2/userinfo:
+    get:
+      summary: Get user information
+      description: Retrieve authenticated user information
+      operationId: getUserInfo
+      security:
+        - oauth2: [openid, profile, email]
+      responses:
+        '200':
+          description: User information retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfoResponse'
+        '401':
+          description: Unauthorized - invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      summary: Logout endpoint
+      description: Invalidate the current session/token
+      operationId: logout
+      security:
+        - oauth2: [openid]
+      responses:
+        '200':
+          description: Successfully logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /.well-known/jwks.json:
+    get:
+      summary: JSON Web Key Set
+      description: Get public keys for verifying JWT tokens
+      operationId: getJwks
+      responses:
+        '200':
+          description: JWKS endpoint
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  keys:
+                    type: array
+                    description: Array of JSON Web Keys
+
+  /healthcheck:
+    get:
+      summary: Health check endpoint
+      description: Check if the server is running
+      operationId: healthcheck
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  version:
+                    type: string
+                    example: 5.0.10-df37d18
+                  platform:
+                    type: string
+                    example: linux
+                  postgres:
+                    type: boolean
+                    example: true
+                  redis:
+                    type: boolean
+                    example: true
+
+security:
+  - oauth2: [openid, profile, email]
+
+tags:
+  - name: Authentication
+    description: OAuth2 and login endpoints
+  - name: Health
+    description: Health check endpoints

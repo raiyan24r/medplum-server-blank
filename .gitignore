@@ -1,0 +1,11 @@
+# Environment variables
+.env
+
+# Docker volumes
+postgres_data/
+redis_data/
+medplum_binary/
+
+# Logs
+*.log
+npm-debug.log*
